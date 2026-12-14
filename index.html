@@ -27,7 +27,7 @@
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-padding-top: 4.5rem; }
 
         :root {
             --white: #fafaf8;
@@ -88,8 +88,10 @@
             position: fixed; top: 0; left: 0; right: 0; z-index: 100;
             padding: 1.1rem 2rem;
             display: flex; justify-content: space-between; align-items: center;
+            background: rgba(250,250,248,0.96);
             transition: background 0.3s, backdrop-filter 0.3s, box-shadow 0.3s;
         }
+        nav.enhanced:not(.scrolled):not(.nav-dark) { background: transparent; }
         nav.scrolled {
             background: rgba(250,250,248,0.9);
             backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -116,8 +118,6 @@
         /* --- Layout --- */
         .w { max-width: 980px; margin: 0 auto; padding: 0 2rem; }
         section { padding: clamp(64px, 10vh, 100px) 0; }
-        .fade { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s ease; }
-        .fade.visible { opacity: 1; transform: none; }
 
         /* --- Split layout --- */
         .split { display: grid; grid-template-columns: var(--left-col) 1fr; gap: 0 var(--col-gap); }
@@ -201,7 +201,7 @@
             padding: 1.65rem 0;
         }
         .team-member img {
-            width: 100%;
+            width: 100%; height: auto;
             aspect-ratio: 4 / 5;
             object-fit: cover;
             display: block;
@@ -349,21 +349,27 @@
             -webkit-backdrop-filter: blur(4px);
             align-items: center; justify-content: center; padding: 2rem;
         }
-        .modal-overlay.open { display: flex; }
-        .modal { background: var(--white); max-width: 480px; width: 100%; padding: 2.4rem 2.6rem; position: relative; border-radius: 2px; }
+        .modal-overlay.open, .modal-overlay:target:not(.enhanced) { display: flex; }
+        .modal-overlay:target:not(.enhanced) {
+            position: static; background: var(--white); backdrop-filter: none;
+            -webkit-backdrop-filter: none; padding: 1rem;
+        }
+        .modal { background: var(--white); max-width: 480px; width: 100%; padding: 2.4rem 2.6rem; position: relative; border-radius: 2px; overflow-wrap: anywhere; }
+        .modal-overlay.open .modal { max-height: 100%; overflow-y: auto; }
         .modal h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--dark); margin-bottom: 1.4rem; }
         .modal h3 { font-size: 0.82rem; font-weight: 600; color: var(--dark); margin: 1.15rem 0 0.45rem; }
         .modal h3:first-of-type { margin-top: 0.3rem; }
         .modal p { font-size: 0.82rem; color: var(--text-mid); line-height: 1.75; margin-bottom: 0.65rem; }
         .modal .ds-stand { font-size: 0.72rem; color: var(--text-light); margin-top: 1.3rem; margin-bottom: 0; }
         .modal a { color: var(--blue); }
-        .modal-close { position: absolute; top: 1.1rem; right: 1.3rem; background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 1.25rem; line-height: 1; padding: 0.25rem; transition: color 0.2s; }
-        .modal-close:hover { color: var(--dark); }
-        .modal.modal-wide { max-width: 560px; display: flex; flex-direction: column; max-height: 85vh; }
-        .modal.modal-wide .modal-body { overflow-y: auto; margin-top: 0.2rem; padding-right: 0.4rem; }
+        .modal .modal-close { position: absolute; top: 1.1rem; right: 1.3rem; color: var(--text-light); font-size: 1.25rem; line-height: 1; padding: 0.25rem; transition: color 0.2s; }
+        .modal .modal-close:hover { color: var(--dark); }
+        .modal.modal-wide { max-width: 560px; }
+        .modal-overlay.open .modal-wide { display: flex; flex-direction: column; max-height: min(85vh, 100%); }
+        .modal-overlay.open .modal-wide .modal-body { overflow-y: auto; margin-top: 0.2rem; padding-right: 0.4rem; }
 
         .copy { margin-top: clamp(40px, 6vh, 64px); padding: 1.2rem 0; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.72rem; color: rgba(255,255,255,0.25); letter-spacing: 0.02em; }
-        .imprint-btn { background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.25); font: inherit; font-size: 0.72rem; letter-spacing: 0.02em; padding: 0; transition: color 0.2s; }
+        .imprint-btn { color: rgba(255,255,255,0.25); }
         .imprint-btn:hover { color: rgba(255,255,255,0.5); }
 
         /* --- Responsive --- */
@@ -391,6 +397,9 @@
             .team-member { grid-template-columns: 104px 1fr; }
             .team-role { font-size: 0.62rem; letter-spacing: 0.09em; }
         }
+        @media (prefers-reduced-motion: reduce) {
+            mark { transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -406,19 +415,22 @@
 <!-- 1. Hero -->
 <section class="hero">
     <div class="w">
-        <div class="fade">
-            <h1>volta<span class="dot">.</span><span class="tld">codes</span></h1>
-            <p class="sub" id="hero-sub"></p>
-        </div>
+        <h1>volta<span class="dot">.</span><span class="tld">codes</span></h1>
+        <p class="sub" id="hero-sub">Maßgeschneiderte Software für den sozialen Sektor und datensensible Unternehmen. DSGVO-konform, verlässlich, zukunftsfest — und so gebaut, dass sie Freude macht.</p>
     </div>
 </section>
 
 <!-- 2. Warum volta.codes (hell) -->
 <section class="warum">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="warum-head">Warum volta.codes</h2>
-            <div class="col" id="warum-col"></div>
+            <div class="col" id="warum-col">
+                <p class="lead-p">Viele Einrichtungen und Unternehmen arbeiten heute mit Software, die nicht für sie gebaut wurde. <mark>Standardlösungen, die fast passen — aber eben nur fast.</mark> Lizenzabhängigkeiten, die wachsen. Statistiktools, die nicht die richtigen Daten erfassen, komplizierte Workflows, die den Arbeitsalltag erschweren.</p>
+                <p><mark>Maßgeschneiderte Software war bisher ein teures Privileg. KI ändert das grundlegend.</mark> Was früher ein großes Entwicklerteam und 18 Monate brauchte, ist heute präziser, schneller und erschwinglicher als je zuvor.</p>
+                <p>volta.codes steht an dieser Schwelle. <mark>Wir nutzen KI als Werkzeug, um Software zu bauen, die exakt zu Ihnen passt. Eingesetzt von erfahrenen Software-Entwicklern, die die Qualität des Codes garantieren. Die Daten bleiben bei Ihnen, in Deutschland, DSGVO-konform.</mark></p>
+                <p><mark>Wenn wiederkehrende Aufgaben automatisiert oder Prozesse mit KI-Systemem verbunden werden sollen,</mark> begleiten wir Sie auf demselben Weg: Analyse, Konzept, Implementierung, Betrieb.</p>
+            </div>
         </div>
     </div>
 </section>
@@ -426,9 +438,20 @@
 <!-- 3. Für wen wir bauen (blau) -->
 <section class="fuerWen">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="fuerWen-head">Für wen wir bauen</h2>
-            <div id="fuerWen-col"></div>
+            <div id="fuerWen-col">
+                <div class="gruppe-list">
+                    <div class="gruppe">
+                        <h3 class="gruppe-titel">Sozialer Sektor</h3>
+                        <p>Beratungsstellen, soziale Träger, Einrichtungen mit komplexen Finanzierungsstrukturen und hohen Anforderungen an Dokumentation sowie Datenschutz. <mark>Wir kennen die Realität: knappe Ressourcen, wachsende Anforderungen, Sachberichte, die Zeit fressen.</mark> Wir bauen Software, die diese Last verringert.</p>
+                    </div>
+                    <div class="gruppe">
+                        <h3 class="gruppe-titel">Datensensible mittelständische Unternehmen</h3>
+                        <p>Betriebe, in denen Compliance, Vertraulichkeit und regulatorische Anforderungen den Alltag prägen. Industrie mit besonderen Datenschutzanforderungen, Medizinprodukte-Hersteller, Beratungsunternehmen. <mark>Überall dort, wo Standardsoftware aus den USA keine Option ist.</mark></p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -436,9 +459,30 @@
 <!-- 4. Was wir machen (hell) -->
 <section class="wasWirMachen">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="wasWirMachen-head">Was wir machen</h2>
-            <div class="col" id="wasWirMachen-col"></div>
+            <div class="col" id="wasWirMachen-col">
+                <p class="section-lead"><strong>Wir betreuen den kompletten Lebenszyklus Ihrer Software — von der ersten Idee bis zum Betrieb in zehn Jahren.</strong></p>
+                <p>Sie bekommen bei uns nicht ein Modul aus einem Baukasten, <mark>sondern einen Partner, der jede Phase mitdenkt und mitträgt.</mark></p>
+                <div class="phase-list">
+                    <div class="phase">
+                        <h3>Konzeption</h3>
+                        <p>Wir hören zu, durchdringen Ihren Arbeitsalltag und formen daraus ein klares Bild dessen, was die Software leisten muss — und was bewusst nicht. <mark>Am Ende steht ein Konzept, das auch dann trägt, wenn Anforderungen sich ändern.</mark></p>
+                    </div>
+                    <div class="phase">
+                        <h3>Anforderungsanalyse</h3>
+                        <p>Wir übersetzen Prozesse in präzise Spezifikationen. <mark>Wir fragen nach, bis wir die Logik hinter Ihrer Arbeit wirklich verstanden haben.</mark> Das Resultat ist eine Software, die optimal auf Ihre Workflows passt und einen spürbaren Unterschied im Arbeitsalltag macht.</p>
+                    </div>
+                    <div class="phase">
+                        <h3>Implementierung</h3>
+                        <p>Wir entwickeln die Anwendung — DSGVO-konform, sauber dokumentiert, gehostet in deutschen Rechenzentren. <mark>Sie sehen Fortschritt in kurzen Zyklen, nicht erst nach sechs Monaten.</mark> Auf Wunsch erstellen wir in kurzer Zeit Prototypen, sodass Sie die Software direkt testen können.</p>
+                    </div>
+                    <div class="phase">
+                        <h3>Dauerhafte Betreuung</h3>
+                        <p><mark>Software ist nicht fertig, wenn sie läuft.</mark> Wir bleiben — pflegen, erweitern, schulen, reagieren auf neue Anforderungen. Neue Features lassen sich schnell und kostengünstig ergänzen.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -446,9 +490,28 @@
 <!-- 5. Wie wir arbeiten (dunkel) -->
 <section class="wieWirArbeiten">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="wieWirArbeiten-head">Wie wir arbeiten</h2>
-            <div id="wieWirArbeiten-col"></div>
+            <div id="wieWirArbeiten-col">
+                <div class="wert-list">
+                    <div class="wert">
+                        <h3>Kommunikation auf Augenhöhe</h3>
+                        <p><mark>Wir wollen, dass Sie das Gefühl haben, verstanden zu werden.</mark> Deswegen vermeiden wir Fachjargon und kompliziertes IT-Vokabular. Zusammen ermitteln wir, was Sie benötigen, und nehmen Sie auf jedem Schritt mit.</p>
+                    </div>
+                    <div class="wert">
+                        <h3>Verlässlichkeit</h3>
+                        <p><mark>Was wir zusagen, halten wir — bei Terminen, bei Funktionsumfang, beim Preis.</mark> Wir gewährleisten eine dauerhafte Wartung unserer Produkte und die Zugänglichkeit der Daten auch in vielen Jahren und Jahrzehnten, indem wir mit offenen Formaten arbeiten.</p>
+                    </div>
+                    <div class="wert">
+                        <h3>Hohes Datenschutzbewusstsein</h3>
+                        <p><mark>Datenschutz ist bei uns kein Häkchen am Ende des Projekts, sondern eine Grundannahme.</mark> Wir denken in Datensparsamkeit, deutschem Hosting und sauberen Auftragsverarbeitungen — von der ersten Skizze an.</p>
+                    </div>
+                    <div class="wert">
+                        <h3>Schlanke Workflows</h3>
+                        <p>Wir halten Projektkommunikation konzentriert und Meetings kurz. <mark>Ihre Zeit gehört Ihrer eigentlichen Arbeit, nicht unserem Prozess.</mark></p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -456,9 +519,29 @@
 <!-- 6. Was unsere Software auszeichnet (hell) -->
 <section class="wasUnsereSoftwareAuszeichnet">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="wasUnsereSoftwareAuszeichnet-head">Was unsere Software auszeichnet</h2>
-            <div class="col" id="wasUnsereSoftwareAuszeichnet-col"></div>
+            <div class="col" id="wasUnsereSoftwareAuszeichnet-col">
+                <p class="merkmal-intro">Wir kommen nicht aus einer klassischen IT-Firma — und das merkt man.</p>
+                <div class="merkmal-list">
+                    <div class="merkmal">
+                        <h3>Software, die Freude macht</h3>
+                        <p>Anwendungen sollen sich leicht anfühlen. <mark>Bedienung soll von der Hand gehen. Eine Oberfläche, die Sie zur Arbeit motiviert statt zwischen Sie und Ihre Aufgabe zu treten.</mark></p>
+                    </div>
+                    <div class="merkmal">
+                        <h3>Komplett auf Ihre Bedürfnisse ausgerichtet</h3>
+                        <p><mark>Keine Funktionen, die niemand braucht.</mark> Keine Felder, von denen niemand weiß, wie man sie richtig füllt. Was Sie sehen, ist das, was Sie wirklich nutzen — passgenau für Ihre Abläufe.</p>
+                    </div>
+                    <div class="merkmal">
+                        <h3>Geringe Einarbeitung</h3>
+                        <p>Eine gute Anwendung erklärt sich weitgehend selbst. <mark>Die Software soll so gut sein, dass Ihre Mitarbeitenden sie intuitiv bedienen können und nur wenig Zeit für Schulungen nötig ist.</mark></p>
+                    </div>
+                    <div class="merkmal">
+                        <h3>Aussagekräftige Statistiken und Sachberichte mit minimalem Aufwand</h3>
+                        <p><mark>Was Sie heute aus mehreren Tabellen mühsam zusammenfügen, soll morgen ein Klick sein.</mark> Wir bauen die Auswertungen, die Sie brauchen — für Förderer, für Träger, für Ihre eigene Steuerung — und reduzieren den Aufwand auf das Wesentliche.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -466,9 +549,31 @@
 <!-- 7. Das Team (hell) -->
 <section class="team">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="gruender-head">Das Team</h2>
-            <div class="col" id="gruender-col"></div>
+            <div class="col" id="gruender-col">
+                <img class="gruender-foto" src="img/gruender.jpg" alt="Dominik Bretsch und Simon Hufeisen von volta.codes" width="1500" height="778" loading="lazy">
+                <p class="lead-p">Simon Hufeisen und Dominik Bretsch sind erfahrene Projektmanager und Konzeptentwickler, die zuhören, verstehen und daraus etwas Präzises bauen.</p>
+                <p>Eine weitere Kernfähigkeit: Teams aufzustellen, die exakt auf ein Projekt passen. <mark>Bei volta.codes sind das Software-Profis, die nach europäischen Standards arbeiten. Alle Anwendungen sind DSGVO-konform, sicher und auf Langlebigkeit ausgelegt.</mark></p>
+                <div class="team-list">
+                    <article class="team-member">
+                        <img src="img/team-benjamin-ehring.webp" alt="Porträt von Benjamin Ehring, Technischer Leiter bei volta.codes" width="640" height="640" loading="lazy">
+                        <div>
+                            <h3>Benjamin Ehring</h3>
+                            <span class="team-role">Technischer Leiter</span>
+                            <p>Benjamin Ehring verantwortet die technische Konzeption und Qualität unserer Software. Er hat Informatik und Maschinenbau studiert und bei einem Flugzeughersteller über viele Jahre an der Entwicklung komplexer technischer Systeme und eigener Softwarewerkzeuge gearbeitet. Bei volta.codes legt er die Softwarearchitektur fest und begleitet die Umsetzung mit Blick auf Datenschutz, Wartbarkeit und einen zuverlässigen Betrieb.</p>
+                        </div>
+                    </article>
+                    <article class="team-member">
+                        <img src="img/team-doreen-finocchiaro.png" alt="Porträt von Doreen Finocchiaro" width="480" height="586" loading="lazy">
+                        <div>
+                            <h3>Doreen Finocchiaro</h3>
+                            <span class="team-role">Kundenkommunikation &amp; Office Management</span>
+                            <p>Gute Erreichbarkeit und eine schnelle Reaktion auf jedes Anliegen: Das ist uns bei volta.codes wichtig. Doreen Finocchiaro sorgt als persönliche Ansprechpartnerin für einen verlässlichen Kundenservice.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -476,29 +581,61 @@
 <!-- 8. Kontakt (dunkel) -->
 <section class="kontakt" id="kontakt">
     <div class="w">
-        <div class="fade split">
+        <div class="split">
             <h2 class="s-head" id="kontakt-head">Sprechen wir.</h2>
             <div>
-                <p id="kontakt-text"></p>
+                <p id="kontakt-text">Sie haben ein konkretes Projekt, eine Frage oder möchten einfach verstehen, was mit Ihrer Einrichtung möglich wäre? Wir freuen uns auf das Gespräch.</p>
                 <p class="email-wrap"><a id="kontakt-email" href="mailto:hello@volta.codes" class="email">hello@volta.codes</a></p>
-                <p class="kontakt-meta" id="kontakt-meta"></p>
+                <p class="kontakt-meta" id="kontakt-meta">Emserstr. 125, 12051 Berlin<br>Wir antworten innerhalb von 24 Stunden.</p>
             </div>
         </div>
-        <p class="copy">&copy; 2026 volta.codes — Berlin &ensp;&middot;&ensp; <button class="imprint-btn" id="imprint-open">Impressum</button> &ensp;&middot;&ensp; <button class="imprint-btn" id="datenschutz-open">Datenschutz</button></p>
+        <p class="copy">&copy; 2026 volta.codes — Berlin &ensp;&middot;&ensp; <a class="imprint-btn" href="#impressum">Impressum</a> &ensp;&middot;&ensp; <a class="imprint-btn" href="#datenschutz">Datenschutz</a></p>
     </div>
 </section>
 
-<div class="modal-overlay" id="imprint-modal">
-    <div class="modal" role="dialog" aria-modal="true" aria-label="Impressum">
-        <button class="modal-close" id="imprint-close" aria-label="Schließen">&times;</button>
-        <div id="imprint-content"></div>
+<!-- Legal content is also rendered in projekte.html. -->
+<div class="modal-overlay" id="impressum" aria-label="Impressum">
+    <div class="modal">
+        <a class="modal-close" href="#kontakt" aria-label="Schließen">&times;</a>
+        <div id="imprint-content">
+            <h2>Impressum</h2>
+            <p>volta.codes GmbH<br>Emserstr. 125<br>12051 Berlin</p>
+            <p>Geschäftsführer: Dominik Bretsch, Simon Hufeisen</p>
+            <p>Handelsregister: Amtsgericht Charlottenburg, HRB 288375B</p>
+            <p><a href="mailto:hello@volta.codes">hello@volta.codes</a></p>
+        </div>
     </div>
 </div>
 
-<div class="modal-overlay" id="datenschutz-modal">
-    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-label="Datenschutz">
-        <button class="modal-close" id="datenschutz-close" aria-label="Schließen">&times;</button>
-        <div id="datenschutz-content" class="modal-body"></div>
+<div class="modal-overlay" id="datenschutz" aria-label="Datenschutz">
+    <div class="modal modal-wide">
+        <a class="modal-close" href="#kontakt" aria-label="Schließen">&times;</a>
+        <div id="datenschutz-content" class="modal-body">
+            <h2>Datenschutzerklärung</h2>
+            <h3>1. Verantwortlicher</h3>
+            <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist:</p>
+            <p>volta.codes GmbH<br>Emserstr. 125<br>12051 Berlin</p>
+            <p>Vertreten durch die Geschäftsführer Dominik Bretsch und Simon Hufeisen.<br>E-Mail: <a href="mailto:hello@volta.codes">hello@volta.codes</a></p>
+            <h3>Datenschutzbeauftragter</h3>
+            <p>Unser Datenschutzbeauftragter ist die heyData GmbH, Schützenstraße 5, 10117 Berlin, <a href="https://www.heydata.eu">www.heydata.eu</a>, <a href="mailto:datenschutz@heydata.eu">datenschutz@heydata.eu</a>.</p>
+            <h3>2. Datensparsamkeit</h3>
+            <p>Diese Website ist bewusst auf das Nötigste reduziert. Sie setzt <strong>keine Cookies</strong>, verwendet <strong>keine Analyse- oder Tracking-Dienste</strong> und bindet keine Social-Media-Plugins ein. Die verwendeten Schriften sind lokal eingebunden und werden nicht von externen Servern (etwa Google Fonts) nachgeladen — es findet dadurch keine Übertragung Ihrer Daten an Dritte zu diesem Zweck statt.</p>
+            <h3>3. Hosting</h3>
+            <p>Diese Website wird bei einem spezialisierten Hosting-Dienstleister betrieben, der technisch notwendige Zugriffsdaten (insbesondere IP-Adresse, Zeitpunkt des Zugriffs, aufgerufene Ressource sowie Angaben zu Browser und Betriebssystem) in unserem Auftrag verarbeitet, um den sicheren und stabilen Betrieb der Website zu gewährleisten. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <p>Dabei kann eine Verarbeitung auf Servern außerhalb der EU erfolgen. Für diese Übermittlung bestehen geeignete Garantien nach Art. 44 ff. DSGVO (Zertifizierung unter dem EU-US Data Privacy Framework sowie Standardvertragsklauseln).</p>
+            <h3>4. Kontaktaufnahme</h3>
+            <p>Wenn Sie uns per E-Mail kontaktieren, verarbeiten wir die von Ihnen mitgeteilten Daten (etwa Name, E-Mail-Adresse und den Inhalt Ihrer Nachricht), um Ihre Anfrage zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anbahnung oder Erfüllung eines Vertrags) beziehungsweise Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung Ihres Anliegens). Wir speichern diese Daten, bis Ihre Anfrage abschließend bearbeitet ist, soweit keine gesetzlichen Aufbewahrungsfristen entgegenstehen.</p>
+            <h3>5. Terminbuchung</h3>
+            <p>Für die Vereinbarung von Produktvorstellungen nutzen wir den Buchungsdienst der meetergo GmbH, Monheim am Rhein. Die Buchungsseite ist über einen Link erreichbar und wird nicht in diese Website eingebettet; erst wenn Sie den Link aufrufen, werden Daten an meetergo übertragen.</p>
+            <p>Bei einer Buchung verarbeiten wir die von Ihnen angegebenen Daten (Vor- und Nachname, E-Mail-Adresse, gewählter Termin sowie die E-Mail-Adressen der von Ihnen hinzugefügten Gäste), um den Termin zu vereinbaren und durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Die Daten werden auf Servern in Deutschland verarbeitet.</p>
+            <p>Der Termin selbst findet per Videokonferenz über Zoom statt. Dabei werden die zur Teilnahme erforderlichen Daten (etwa Name, E-Mail-Adresse, Verbindungsdaten) verarbeitet. Anbieter ist die Zoom Communications, Inc., USA; die Übermittlung stützt sich auf die Standardvertragsklauseln der Europäischen Kommission. Inhalte der Gespräche zeichnen wir nicht auf.</p>
+            <h3>6. Ihre Rechte</h3>
+            <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannten Kontaktdaten.</p>
+            <p>Unabhängig davon haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit.</p>
+            <h3>7. Aktualität</h3>
+            <p>Wir passen diese Datenschutzerklärung an, sobald Änderungen an der Website oder der Rechtslage dies erforderlich machen.</p>
+            <p class="ds-stand">Stand: 13. Oktober 2026</p>
+        </div>
     </div>
 </div>
 
@@ -507,202 +644,43 @@ const n = document.querySelector('nav');
 const updateScroll = () => n.classList.toggle('scrolled', scrollY > 40);
 addEventListener('scroll', updateScroll, { passive: true });
 updateScroll();
+n.classList.add('enhanced');
 
-const imprintModal = document.getElementById('imprint-modal');
-const datenschutzModal = document.getElementById('datenschutz-modal');
-let modalReturnFocus = null;
-const openModal = m => {
-    if (m.classList.contains('open')) return;
-    const current = document.querySelector('.modal-overlay.open');
-    if (current) current.classList.remove('open');
-    else modalReturnFocus = document.activeElement;
-    m.classList.add('open');
-    m.querySelector('.modal-close').focus();
-};
-const closeModal = m => {
-    if (!m.classList.contains('open')) return;
-    m.classList.remove('open');
-    if ((m === imprintModal && location.hash === '#impressum') ||
-        (m === datenschutzModal && location.hash === '#datenschutz')) {
-        history.replaceState(null, '', location.pathname + location.search);
-    }
-    if (modalReturnFocus) modalReturnFocus.focus();
-};
-const openLegalHash = () => {
-    const target = { '#impressum': imprintModal, '#datenschutz': datenschutzModal }[location.hash];
-    if (target) openModal(target);
-};
-addEventListener('hashchange', openLegalHash);
-document.addEventListener('keydown', e => {
-    const modal = document.querySelector('.modal-overlay.open');
-    if (!modal || e.key !== 'Tab') return;
-    const controls = Array.from(modal.querySelectorAll('button, a[href], [tabindex="0"]'));
-    const first = controls[0], last = controls[controls.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+// Highlights: bei Sektionswechsel 2 zufällige Marks neu wählen
+const sectionMarkMap = new Map();
+document.querySelectorAll('section').forEach(section => {
+    const marks = Array.from(section.querySelectorAll('mark'));
+    if (marks.length > 0) sectionMarkMap.set(section, marks);
 });
-document.getElementById('imprint-open').addEventListener('click', () => openModal(imprintModal));
-document.getElementById('imprint-close').addEventListener('click', () => closeModal(imprintModal));
-document.getElementById('datenschutz-open').addEventListener('click', () => openModal(datenschutzModal));
-document.getElementById('datenschutz-close').addEventListener('click', () => closeModal(datenschutzModal));
-[imprintModal, datenschutzModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m); }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(imprintModal); closeModal(datenschutzModal); } });
 
-function md(s) {
-    return s
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/==(.*?)==/g, '<mark>$1</mark>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-}
+const litSections = new Set();
+function updateHighlights() {
+    const scrollY = window.scrollY;
+    const viewBottom = scrollY + window.innerHeight;
+    const mid = scrollY + window.innerHeight * 0.5;
 
-function ps(arr) {
-    return arr.map(t => `<p>${md(t)}</p>`).join('');
-}
+    sectionMarkMap.forEach((marks, section) => {
+        const sTop = section.offsetTop;
+        const sBottom = sTop + section.offsetHeight;
 
-async function init() {
-    const raw = await fetch('./content/site.json').then(r => r.text());
-    const d = JSON.parse(raw.replace(/,\s*([}\]])/g, '$1'));
-
-    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-
-    setText('nav-kontakt', d.nav.kontaktLabel);
-    document.getElementById('hero-sub').innerHTML = md(d.hero.untertitel);
-    setText('warum-head', d.warum.heading);
-    setText('fuerWen-head', d.fuerWen.heading);
-    setText('wasWirMachen-head', d.wasWirMachen.heading);
-    setText('wieWirArbeiten-head', d.wieWirArbeiten.heading);
-    setText('wasUnsereSoftwareAuszeichnet-head', d.wasUnsereSoftwareAuszeichnet.heading);
-    setText('gruender-head', d.gruender.heading);
-    setText('kontakt-head', d.kontakt.heading);
-
-    const imp = d.impressum;
-    document.getElementById('imprint-content').innerHTML =
-        `<h2>${imp.heading}</h2>
-         <p>${imp.firma}<br>${imp.adresse.replace(/\n/g, '<br>')}</p>
-         <p>${imp.geschaeftsfuehrer}</p>
-         ${imp.handelsregister ? `<p>${imp.handelsregister}</p>` : ''}
-         <p><a href="mailto:${imp.email}">${imp.email}</a></p>`;
-
-    const dat = d.datenschutz;
-    if (dat) {
-        document.getElementById('datenschutz-content').innerHTML =
-            `<h2>${dat.heading}</h2>` +
-            dat.abschnitte.map(a =>
-                `<h3>${md(a.titel)}</h3>` +
-                a.text.split('\n\n').map(p => `<p>${md(p).replace(/\n/g, '<br>')}</p>`).join('')
-            ).join('') +
-            (dat.stand ? `<p class="ds-stand">${md(dat.stand)}</p>` : '');
-    }
-    openLegalHash();
-
-    document.getElementById('warum-col').innerHTML =
-        d.warum.absaetze.map((t, i) =>
-            `<p${i === 0 ? ' class="lead-p"' : ''}>${md(t)}</p>`
-        ).join('');
-
-    document.getElementById('fuerWen-col').innerHTML =
-        '<div class="gruppe-list">' +
-        d.fuerWen.gruppen.map(g =>
-            `<div class="gruppe"><h3 class="gruppe-titel">${md(g.titel)}</h3><p>${md(g.text)}</p></div>`
-        ).join('') +
-        '</div>';
-
-    document.getElementById('wasWirMachen-col').innerHTML =
-        d.wasWirMachen.intro.map((t, i) =>
-            `<p${i === 0 ? ' class="section-lead"' : ''}>${md(t)}</p>`
-        ).join('') +
-        '<div class="phase-list">' +
-        d.wasWirMachen.phasen.map(p =>
-            `<div class="phase"><h3>${md(p.titel)}</h3><p>${md(p.text)}</p></div>`
-        ).join('') +
-        '</div>' +
-        (d.wasWirMachen.kiAgenten ? `<p class="ki-agenten">${md(d.wasWirMachen.kiAgenten)}</p>` : '');
-
-    document.getElementById('wieWirArbeiten-col').innerHTML =
-        '<div class="wert-list">' +
-        d.wieWirArbeiten.werte.map(w =>
-            `<div class="wert"><h3>${md(w.titel)}</h3><p>${md(w.text)}</p></div>`
-        ).join('') +
-        '</div>';
-
-    document.getElementById('wasUnsereSoftwareAuszeichnet-col').innerHTML =
-        `<p class="merkmal-intro">${md(d.wasUnsereSoftwareAuszeichnet.intro)}</p>` +
-        '<div class="merkmal-list">' +
-        d.wasUnsereSoftwareAuszeichnet.merkmale.map(m =>
-            `<div class="merkmal"><h3>${md(m.titel)}</h3><p>${md(m.text)}</p></div>`
-        ).join('') +
-        '</div>';
-
-    const teamMembers = Array.isArray(d.gruender.mitglieder) && d.gruender.mitglieder.length
-        ? '<div class="team-list">' +
-            d.gruender.mitglieder.map(m =>
-                `<article class="team-member">
-                    ${m.foto ? `<img src="img/${m.foto}" alt="${m.fotoAlt || m.name}" loading="lazy">` : ''}
-                    <div>
-                        <h3>${md(m.name)}</h3>
-                        <span class="team-role">${md(m.rolle)}</span>
-                        <p>${md(m.text)}</p>
-                    </div>
-                </article>`
-            ).join('') +
-        '</div>'
-        : '';
-
-    document.getElementById('gruender-col').innerHTML =
-        (d.gruender.foto
-            ? `<img class="gruender-foto" src="img/${d.gruender.foto}" alt="${d.gruender.fotoAlt || 'Das Team'}" loading="lazy">`
-            : '') +
-        d.gruender.absaetze.map((t, i) =>
-            `<p${i === 0 ? ' class="lead-p"' : ''}>${md(t)}</p>`
-        ).join('') +
-        teamMembers;
-
-    document.getElementById('kontakt-text').innerHTML = md(d.kontakt.text);
-    const emailEl = document.getElementById('kontakt-email');
-    emailEl.href = `mailto:${d.kontakt.email}`;
-    emailEl.textContent = d.kontakt.email;
-    document.getElementById('kontakt-meta').innerHTML = d.kontakt.meta.replace(/\n/g, '<br>');
-
-    const fadeObs = new IntersectionObserver(es => {
-        es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.fade').forEach(el => fadeObs.observe(el));
-    document.querySelector('.hero .fade').classList.add('visible');
-
-    // Highlights: bei Sektionswechsel 2 zufällige Marks neu wählen
-    const sectionMarkMap = new Map();
-    document.querySelectorAll('section').forEach(section => {
-        const marks = Array.from(section.querySelectorAll('mark'));
-        if (marks.length > 0) sectionMarkMap.set(section, marks);
-    });
-
-    const litSections = new Set();
-    function updateHighlights() {
-        const scrollY = window.scrollY;
-        const viewBottom = scrollY + window.innerHeight;
-        const mid = scrollY + window.innerHeight * 0.5;
-
-        sectionMarkMap.forEach((marks, section) => {
-            const sTop = section.offsetTop;
-            const sBottom = sTop + section.offsetHeight;
-
-            if (sBottom < scrollY || sTop > viewBottom) {
-                // Komplett außerhalb: Marks entfernen, Reset für nächsten Besuch
-                if (litSections.has(section)) {
-                    marks.forEach(m => m.classList.remove('lit'));
-                    litSections.delete(section);
-                }
-            } else if (mid >= sTop && mid < sBottom && !litSections.has(section)) {
-                // Mittelpunkt erreicht Sektion erstmals: 2 zufällige Marks zeigen
-                marks.slice().sort(() => Math.random() - 0.5).slice(0, 2)
-                    .forEach(m => m.classList.add('lit'));
-                litSections.add(section);
+        if (sBottom < scrollY || sTop > viewBottom) {
+            // Komplett außerhalb: Marks entfernen, Reset für nächsten Besuch
+            if (litSections.has(section)) {
+                marks.forEach(m => m.classList.remove('lit'));
+                litSections.delete(section);
             }
-        });
-    }
-    addEventListener('scroll', updateHighlights, { passive: true });
-    updateHighlights();
+        } else if (mid >= sTop && mid < sBottom && !litSections.has(section)) {
+            // Mittelpunkt erreicht Sektion erstmals: 2 zufällige Marks zeigen
+            marks.slice().sort(() => Math.random() - 0.5).slice(0, 2)
+                .forEach(m => m.classList.add('lit'));
+            litSections.add(section);
+        }
+    });
+}
+addEventListener('scroll', updateHighlights, { passive: true });
+updateHighlights();
 
+if ('IntersectionObserver' in window) {
     const darkSections = document.querySelectorAll('.fuerWen, .wieWirArbeiten, .kontakt');
     const navObs = new IntersectionObserver(es => {
         es.forEach(e => { e.target._navDark = e.isIntersecting; });
@@ -710,9 +688,8 @@ async function init() {
     }, { rootMargin: '0px 0px -94% 0px' });
     darkSections.forEach(s => navObs.observe(s));
 }
-
-init();
 </script>
+<script src="site-ui.js" defer></script>
 
 </body>
 </html>
