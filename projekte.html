@@ -6,6 +6,7 @@
     <title>Projekte — volta.codes</title>
     <meta name="description" content="Eine Auswahl der Software, die volta.codes gebaut hat: FAMOS, VoxDrop und der Krisenassistent.">
     <link rel="icon" href="data:,">
+    <script src="site-ui.js" defer></script>
 
     <style>
         /* Self-hosted Space Grotesk (variable font, weights 300–600).
@@ -28,7 +29,7 @@
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-padding-top: 4.5rem; }
 
         :root {
             --white: #fafaf8;
@@ -75,8 +76,10 @@
             position: fixed; top: 0; left: 0; right: 0; z-index: 100;
             padding: 1.1rem 2rem;
             display: flex; justify-content: space-between; align-items: center;
+            background: var(--white);
             transition: background 0.3s, backdrop-filter 0.3s, box-shadow 0.3s;
         }
+        nav.enhanced:not(.scrolled) { background: transparent; }
         nav.scrolled {
             background: rgba(250,250,248,0.9);
             backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -104,8 +107,6 @@
 
         /* --- Layout --- */
         .w { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-        .fade { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s ease; }
-        .fade.visible { opacity: 1; transform: none; }
 
         /* --- Seitenkopf --- */
         .page-head {
@@ -143,27 +144,30 @@
         .proj.rev .proj-media { order: 2; }
 
         .proj-media { display: flex; justify-content: center; align-items: center; }
+        .proj-image-link { display: block; width: 100%; min-width: 0; }
         .proj-media img {
             display: block; width: 100%; height: auto;
             border-radius: 8px; border: 1px solid var(--line);
             box-shadow: 0 26px 52px -32px rgba(20,20,26,0.4);
             cursor: zoom-in; transition: transform 0.4s cubic-bezier(.2,.7,.2,1), box-shadow 0.3s ease;
         }
-        .proj-media:not(.phones) > img:not(.zoomed):hover { box-shadow: 0 32px 60px -28px rgba(20,20,26,0.5); transform: translateY(-3px); }
+        .proj-media:not(.phones) img:not(.zoomed):hover { box-shadow: 0 32px 60px -28px rgba(20,20,26,0.5); transform: translateY(-3px); }
+        .proj-media.hoch .proj-image-link { width: auto; max-width: 100%; }
         .proj-media.hoch img { width: auto; max-width: 100%; max-height: 520px; }
 
         /* KI-Krisenassistent: zwei freigestellte Mobile-Screens (transparenter Umriss), einzeln zoombar.
            Schatten per drop-shadow, damit er der Phone-Form folgt statt einem Rechteck. */
         .proj-media.phones { gap: 7%; align-items: flex-start; }
+        .proj-media.phones .proj-image-link { width: 46%; }
         .proj-media.phones img {
-            width: 46%; border: none; border-radius: 0; box-shadow: none;
+            border: none; border-radius: 0; box-shadow: none;
             filter: drop-shadow(0 16px 22px rgba(20,20,26,0.20));
         }
         .proj-media.phones img:not(.zoomed):hover { transform: translateY(-5px); }
 
         /* In-place-Zoom (kein Overlay, Bild skaliert an Ort und Stelle) */
         .proj-media img.zoomed { position: relative; z-index: 60; cursor: zoom-out; }
-        .proj-media:not(.phones) > img.zoomed { transform: scale(1.22); box-shadow: 0 44px 84px -30px rgba(20,20,26,0.45); }
+        .proj-media:not(.phones) img.zoomed { transform: scale(1.22); box-shadow: 0 44px 84px -30px rgba(20,20,26,0.45); }
         .proj-media.phones img.zoomed { transform: scale(1.25); }
 
         .proj-name {
@@ -211,10 +215,8 @@
         .footer .kontakt-meta { font-size: 0.82rem; color: rgba(255,255,255,0.4); line-height: 1.65; }
 
         .copy { margin-top: clamp(40px, 6vh, 64px); padding: 1.2rem 0; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.72rem; color: rgba(255,255,255,0.25); letter-spacing: 0.02em; }
-        .copy a, .imprint-btn { color: rgba(255,255,255,0.25); }
+        .copy a { color: inherit; }
         .copy a:hover { color: rgba(255,255,255,0.5); }
-        .imprint-btn { background: none; border: none; cursor: pointer; font: inherit; font-size: 0.72rem; letter-spacing: 0.02em; padding: 0; transition: color 0.2s; }
-        .imprint-btn:hover { color: rgba(255,255,255,0.5); }
 
         /* --- Modals (identisch zur Startseite) --- */
         .modal-overlay {
@@ -230,10 +232,17 @@
         .modal p { font-size: 0.82rem; color: var(--text-mid); line-height: 1.75; margin-bottom: 0.65rem; }
         .modal .ds-stand { font-size: 0.72rem; color: var(--text-light); margin-top: 1.3rem; margin-bottom: 0; }
         .modal a { color: var(--blue); }
-        .modal-close { position: absolute; top: 1.1rem; right: 1.3rem; background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 1.25rem; line-height: 1; padding: 0.25rem; transition: color 0.2s; }
-        .modal-close:hover { color: var(--dark); }
+        .modal .modal-close { position: absolute; top: 1.1rem; right: 1.3rem; background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 1.25rem; line-height: 1; padding: 0.25rem; transition: color 0.2s; }
+        .modal .modal-close:hover { color: var(--dark); }
         .modal.modal-wide { max-width: 560px; display: flex; flex-direction: column; max-height: 85vh; }
         .modal.modal-wide .modal-body { overflow-y: auto; margin-top: 0.2rem; padding-right: 0.4rem; }
+
+        .modal-overlay:target:not(.enhanced) {
+            display: block; position: static; background: var(--white);
+            backdrop-filter: none; -webkit-backdrop-filter: none; padding: 1.2rem;
+        }
+        .modal-overlay:target:not(.enhanced) .modal { margin: 0 auto; max-height: none; }
+        .modal-overlay:target:not(.enhanced) .modal-body { overflow: visible; }
 
         /* --- Responsive --- */
         @media (max-width: 768px) {
@@ -259,172 +268,189 @@
 
 <header class="page-head">
     <div class="w">
-        <div class="fade">
-            <h1 id="page-title">Projekte</h1>
-            <p class="intro" id="page-intro"></p>
-        </div>
+        <h1 id="page-title">Projekte</h1>
+        <p class="intro" id="page-intro">volta.codes ist ein unabhängiges Entwicklungsstudio für digitale Werkzeuge mit gesellschaftlichem Wert. Eine Auswahl unserer Projekte.</p>
     </div>
 </header>
 
 <main class="projekte">
-    <div class="w" id="projekte-list"></div>
+    <div class="w" id="projekte-list">
+        <article class="proj">
+            <div class="proj-media">
+                <a class="proj-image-link" href="famos/media/efb-overview.webp?v=6e956bd2" target="_blank" rel="noopener">
+                    <img src="famos/media/efb-overview.webp?v=6e956bd2" width="1280" height="720" alt="Aktuelles FAMOS-EFB-Dashboard mit synthetischen Beispieldaten: Fallstatus, Kinderschutzbereich und Hinweise" loading="lazy">
+                </a>
+            </div>
+            <div class="proj-body">
+                <h2 class="proj-name">FAMOS</h2>
+                <p class="proj-claim"><strong>FAMOS steht für Fallmanagement- und Organisationssoftware.</strong> Sie hilft, in komplexen Beratungssituationen und unter verschiedenen rechtlichen Anforderungen <mark>von der Anmeldung über die Prozesssteuerung bis zur statistischen Auswertung</mark> alles effizient und intuitiv abzubilden. Besonderen Herausforderungen bei <mark>Kinderschutz und anonymer Beratung</mark> trägt sie eigens Rechnung. Datenschutz steht dabei an oberster Stelle.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Soziale Träger</span>
+                    <span class="proj-tag">Fallmanagement</span>
+                    <span class="proj-tag">DSGVO</span>
+                    <span class="proj-tag">Webanwendung</span>
+                </div>
+                <a class="proj-link" href="famos/" target="_blank" rel="noopener noreferrer">EFB und SKB entdecken<span class="arrow">↗</span></a>
+            </div>
+        </article>
+
+        <article class="proj rev">
+            <div class="proj-media">
+                <a class="proj-image-link" href="img/projekte/voxdrop.jpg" target="_blank" rel="noopener">
+                    <img src="img/projekte/voxdrop.jpg" width="1700" height="1062" alt="VoxDrop Startseite mit Upload-Bereich für PDF-, Word- und PowerPoint-Dateien" loading="lazy">
+                </a>
+            </div>
+            <div class="proj-body">
+                <h2 class="proj-name">VoxDrop</h2>
+                <p class="proj-claim"><strong>Macht Dokumente barrierefrei für blinde und sehbehinderte Menschen — eine Übersetzungsleistung, kein bloßes Vorlesen.</strong> Im Hintergrund analysieren <mark>mehrere KI-Agenten</mark> ein hochgeladenes PDF, Word- oder PowerPoint-Dokument inhaltlich und bringen es in eine verständliche Form. Schaubilder werden <mark>inhaltlich zusammengefasst statt nur per Alt-Text vorgelesen</mark> — <mark>ein klarer Mehrwert gegenüber allen bisher verfügbaren Lösungen</mark>. Heraus kommt eine geprüfte, verständliche Arbeitsfassung mit korrekter Lesereihenfolge.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Barrierefreiheit</span>
+                    <span class="proj-tag">KI-Agenten</span>
+                    <span class="proj-tag">Behörden</span>
+                </div>
+                <a class="proj-link" href="https://voxdrop.live" target="_blank" rel="noopener noreferrer">voxdrop.live<span class="arrow">↗</span></a>
+            </div>
+        </article>
+
+        <article class="proj">
+            <div class="proj-media phones">
+                <a class="proj-image-link" href="img/projekte/krisenassistent-vorsorge.webp" target="_blank" rel="noopener">
+                    <img src="img/projekte/krisenassistent-vorsorge.webp" width="920" height="1484" alt="KI-Krisenassistent Vorsorge-Modus: Nutzerprofil mit Alter, Medikamenten, Wohnsituation und Mobilität" loading="lazy">
+                </a>
+                <a class="proj-image-link" href="img/projekte/krisenassistent-akut.webp" target="_blank" rel="noopener">
+                    <img src="img/projekte/krisenassistent-akut.webp" width="920" height="1484" alt="KI-Krisenassistent Akut-Krisenmodus: Schritt-für-Schritt-Hilfeplan mit dem Schritt Wasservorrat ergänzen" loading="lazy">
+                </a>
+            </div>
+            <div class="proj-body">
+                <h2 class="proj-name">KI-Krisenassistent</h2>
+                <p class="proj-claim"><strong>Ein KI-Begleiter für die Stärkung der Resilienz.</strong> Er erfasst die individuellen Umstände eines Haushalts, unterstützt dabei, Ressourcen aufzubauen, und leitet daraus <mark>konkrete Schritte für den Ernstfall</mark> ab. Tritt die Krise ein, analysiert er dynamisch die Situation und erstellt einen Hilfeplan. <mark>Die Selbstwirksamkeit wird gestärkt, Hilfskräfte werden entlastet</mark>. Die KI-Modelle laufen <mark>lokal auf dem Gerät</mark>: Die Chat-Funktion bleibt selbst bei Stromausfall verfügbar, ganz ohne Netz. Gedacht für Organisationen des Bevölkerungsschutzes wie BBK, DRK und THW.</p>
+                <div class="proj-tags">
+                    <span class="proj-tag">Resilienz</span>
+                    <span class="proj-tag">Bevölkerungsschutz</span>
+                    <span class="proj-tag">Lokale KI</span>
+                    <span class="proj-tag">Offline-fähig</span>
+                </div>
+            </div>
+        </article>
+    </div>
 </main>
 
 <footer class="footer" id="kontakt">
     <div class="w">
-        <div class="fade">
+        <div>
             <h2 id="footer-head">Sprechen wir.</h2>
-            <p id="footer-text"></p>
+            <p id="footer-text">Sie haben ein konkretes Projekt, eine Frage oder möchten einfach verstehen, was mit Ihrer Einrichtung möglich wäre? Wir freuen uns auf das Gespräch.</p>
             <p class="email-wrap"><a id="footer-email" href="mailto:hello@volta.codes" class="email">hello@volta.codes</a></p>
-            <p class="kontakt-meta" id="footer-meta"></p>
+            <p class="kontakt-meta" id="footer-meta">Emserstr. 125, 12051 Berlin<br>Wir antworten innerhalb von 24 Stunden.</p>
         </div>
-        <p class="copy">&copy; 2026 volta.codes — Berlin &ensp;&middot;&ensp; <button class="imprint-btn" id="imprint-open">Impressum</button> &ensp;&middot;&ensp; <button class="imprint-btn" id="datenschutz-open">Datenschutz</button></p>
+        <p class="copy">&copy; 2026 volta.codes — Berlin &ensp;&middot;&ensp; <a class="imprint-btn" href="#impressum">Impressum</a> &ensp;&middot;&ensp; <a class="imprint-btn" href="#datenschutz">Datenschutz</a></p>
     </div>
 </footer>
 
-<div class="modal-overlay" id="imprint-modal">
+<!-- Legal text is mirrored in index.html. -->
+<div class="modal-overlay" id="impressum" aria-label="Impressum">
     <div class="modal">
-        <button class="modal-close" id="imprint-close" aria-label="Schließen">&times;</button>
-        <div id="imprint-content"></div>
+        <a class="modal-close" href="#kontakt" aria-label="Schließen">&times;</a>
+        <div id="imprint-content">
+            <h2>Impressum</h2>
+            <p>volta.codes GmbH<br>Emserstr. 125<br>12051 Berlin</p>
+            <p>Geschäftsführer: Dominik Bretsch, Simon Hufeisen</p>
+            <p>Handelsregister: Amtsgericht Charlottenburg, HRB 288375B</p>
+            <p><a href="mailto:hello@volta.codes">hello@volta.codes</a></p>
+        </div>
     </div>
 </div>
 
-<div class="modal-overlay" id="datenschutz-modal">
+<div class="modal-overlay" id="datenschutz" aria-label="Datenschutz">
     <div class="modal modal-wide">
-        <button class="modal-close" id="datenschutz-close" aria-label="Schließen">&times;</button>
-        <div id="datenschutz-content" class="modal-body"></div>
+        <a class="modal-close" href="#kontakt" aria-label="Schließen">&times;</a>
+        <div id="datenschutz-content" class="modal-body">
+            <h2>Datenschutzerklärung</h2>
+            <h3>1. Verantwortlicher</h3>
+            <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist:</p>
+            <p>volta.codes GmbH<br>Emserstr. 125<br>12051 Berlin</p>
+            <p>Vertreten durch die Geschäftsführer Dominik Bretsch und Simon Hufeisen.<br>E-Mail: <a href="mailto:hello@volta.codes">hello@volta.codes</a></p>
+            <h3>Datenschutzbeauftragter</h3>
+            <p>Unser Datenschutzbeauftragter ist die heyData GmbH, Schützenstraße 5, 10117 Berlin, <a href="https://www.heydata.eu">www.heydata.eu</a>, <a href="mailto:datenschutz@heydata.eu">datenschutz@heydata.eu</a>.</p>
+            <h3>2. Datensparsamkeit</h3>
+            <p>Diese Website ist bewusst auf das Nötigste reduziert. Sie setzt <strong>keine Cookies</strong>, verwendet <strong>keine Analyse- oder Tracking-Dienste</strong> und bindet keine Social-Media-Plugins ein. Die verwendeten Schriften sind lokal eingebunden und werden nicht von externen Servern (etwa Google Fonts) nachgeladen — es findet dadurch keine Übertragung Ihrer Daten an Dritte zu diesem Zweck statt.</p>
+            <h3>3. Hosting</h3>
+            <p>Diese Website wird bei einem spezialisierten Hosting-Dienstleister betrieben, der technisch notwendige Zugriffsdaten (insbesondere IP-Adresse, Zeitpunkt des Zugriffs, aufgerufene Ressource sowie Angaben zu Browser und Betriebssystem) in unserem Auftrag verarbeitet, um den sicheren und stabilen Betrieb der Website zu gewährleisten. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</p>
+            <p>Dabei kann eine Verarbeitung auf Servern außerhalb der EU erfolgen. Für diese Übermittlung bestehen geeignete Garantien nach Art. 44 ff. DSGVO (Zertifizierung unter dem EU-US Data Privacy Framework sowie Standardvertragsklauseln).</p>
+            <h3>4. Kontaktaufnahme</h3>
+            <p>Wenn Sie uns per E-Mail kontaktieren, verarbeiten wir die von Ihnen mitgeteilten Daten (etwa Name, E-Mail-Adresse und den Inhalt Ihrer Nachricht), um Ihre Anfrage zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anbahnung oder Erfüllung eines Vertrags) beziehungsweise Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung Ihres Anliegens). Wir speichern diese Daten, bis Ihre Anfrage abschließend bearbeitet ist, soweit keine gesetzlichen Aufbewahrungsfristen entgegenstehen.</p>
+            <h3>5. Terminbuchung</h3>
+            <p>Für die Vereinbarung von Produktvorstellungen nutzen wir den Buchungsdienst der meetergo GmbH, Monheim am Rhein. Die Buchungsseite ist über einen Link erreichbar und wird nicht in diese Website eingebettet; erst wenn Sie den Link aufrufen, werden Daten an meetergo übertragen.</p>
+            <p>Bei einer Buchung verarbeiten wir die von Ihnen angegebenen Daten (Vor- und Nachname, E-Mail-Adresse, gewählter Termin sowie die E-Mail-Adressen der von Ihnen hinzugefügten Gäste), um den Termin zu vereinbaren und durchzuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anbahnung eines Vertrags). Die Daten werden auf Servern in Deutschland verarbeitet.</p>
+            <p>Der Termin selbst findet per Videokonferenz über Zoom statt. Dabei werden die zur Teilnahme erforderlichen Daten (etwa Name, E-Mail-Adresse, Verbindungsdaten) verarbeitet. Anbieter ist die Zoom Communications, Inc., USA; die Übermittlung stützt sich auf die Standardvertragsklauseln der Europäischen Kommission. Inhalte der Gespräche zeichnen wir nicht auf.</p>
+            <h3>6. Ihre Rechte</h3>
+            <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannten Kontaktdaten.</p>
+            <p>Unabhängig davon haben Sie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit.</p>
+            <h3>7. Aktualität</h3>
+            <p>Wir passen diese Datenschutzerklärung an, sobald Änderungen an der Website oder der Rechtslage dies erforderlich machen.</p>
+            <p class="ds-stand">Stand: 13. Oktober 2026</p>
+        </div>
     </div>
 </div>
 
 <script>
-const n = document.querySelector('nav');
-const updateScroll = () => n.classList.toggle('scrolled', scrollY > 40);
+const nav = document.querySelector('nav');
+const updateScroll = () => nav.classList.toggle('scrolled', scrollY > 40);
 addEventListener('scroll', updateScroll, { passive: true });
 updateScroll();
+nav.classList.add('enhanced');
 
-const imprintModal = document.getElementById('imprint-modal');
-const datenschutzModal = document.getElementById('datenschutz-modal');
-const openModal = m => m.classList.add('open');
-const closeModal = m => m.classList.remove('open');
-document.getElementById('imprint-open').addEventListener('click', () => openModal(imprintModal));
-document.getElementById('imprint-close').addEventListener('click', () => closeModal(imprintModal));
-document.getElementById('datenschutz-open').addEventListener('click', () => openModal(datenschutzModal));
-document.getElementById('datenschutz-close').addEventListener('click', () => closeModal(datenschutzModal));
-[imprintModal, datenschutzModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m); }));
-
-// Bilder an Ort und Stelle vergrößern (kein Overlay); jedes Bild einzeln, Klick togglet
-const unzoomAll = () => document.querySelectorAll('.proj-media img.zoomed').forEach(im => im.classList.remove('zoomed'));
-document.addEventListener('click', e => {
-    const img = e.target.closest && e.target.closest('.proj-media img');
-    if (!img) { unzoomAll(); return; }
-    const wasZoomed = img.classList.contains('zoomed');
-    unzoomAll();
-    if (!wasZoomed) img.classList.add('zoomed');
-});
-
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(imprintModal); closeModal(datenschutzModal); unzoomAll(); } });
-
-function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-function md(s) {
-    return esc(s)
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/==(.*?)==/g, '<mark>$1</mark>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-}
-
-async function init() {
-    const raw = await fetch('./content/site.json').then(r => r.text());
-    const d = JSON.parse(raw.replace(/,\s*([}\]])/g, '$1'));
-    const p = d.projekte;
-
-    document.getElementById('page-title').textContent = p.heading;
-    document.getElementById('page-intro').innerHTML = md(p.intro);
-
-    document.getElementById('projekte-list').innerHTML = p.items.map((it, i) => {
-        const media = it.screens
-            ? `<div class="proj-media phones">${it.screens.map(s => `<img src="${s.bild}" alt="${esc(s.alt)}" loading="lazy">`).join('')}</div>`
-            : `<div class="proj-media ${it.orientierung === 'hoch' ? 'hoch' : ''}"><img src="${it.bild}" alt="${esc(it.alt)}" loading="lazy"></div>`;
-        return `
-        <article class="proj${i % 2 === 1 ? ' rev' : ''}">
-            ${media}
-            <div class="proj-body">
-                <h2 class="proj-name">${esc(it.titel)}</h2>
-                <p class="proj-claim">${md(it.claim)}</p>
-                <div class="proj-tags">${it.tags.map(t => `<span class="proj-tag">${esc(t)}</span>`).join('')}</div>
-                ${it.link ? `<a class="proj-link" href="${it.link}" target="_blank" rel="noopener noreferrer">${esc(it.linkLabel || it.link)}<span class="arrow">↗</span></a>` : ''}
-            </div>
-        </article>`;
-    }).join('');
-
-    document.getElementById('footer-head').textContent = d.kontakt.heading;
-    document.getElementById('footer-text').innerHTML = md(d.kontakt.text);
-    const emailEl = document.getElementById('footer-email');
-    emailEl.href = `mailto:${d.kontakt.email}`;
-    emailEl.textContent = d.kontakt.email;
-    document.getElementById('footer-meta').innerHTML = d.kontakt.meta.replace(/\n/g, '<br>');
-
-    const imp = d.impressum;
-    document.getElementById('imprint-content').innerHTML =
-        `<h2>${imp.heading}</h2>
-         <p>${imp.firma}<br>${imp.adresse.replace(/\n/g, '<br>')}</p>
-         <p>${imp.geschaeftsfuehrer}</p>
-         ${imp.handelsregister ? `<p>${imp.handelsregister}</p>` : ''}
-         <p><a href="mailto:${imp.email}">${imp.email}</a></p>`;
-
-    const dat = d.datenschutz;
-    if (dat) {
-        document.getElementById('datenschutz-content').innerHTML =
-            `<h2>${dat.heading}</h2>` +
-            dat.abschnitte.map(a =>
-                `<h3>${md(a.titel)}</h3>` +
-                a.text.split('\n\n').map(par => `<p>${md(par).replace(/\n/g, '<br>')}</p>`).join('')
-            ).join('') +
-            (dat.stand ? `<p class="ds-stand">${md(dat.stand)}</p>` : '');
-    }
-
-    const fadeObs = new IntersectionObserver(es => {
-        es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.fade').forEach(el => fadeObs.observe(el));
-    document.querySelector('.page-head .fade').classList.add('visible');
-
+if ('IntersectionObserver' in window) {
     const footer = document.querySelector('.footer');
-    const navObs = new IntersectionObserver(es => {
-        es.forEach(e => n.classList.toggle('nav-dark', e.isIntersecting));
+    const navObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => nav.classList.toggle('nav-dark', entry.isIntersecting));
     }, { rootMargin: '0px 0px -94% 0px' });
-    navObs.observe(footer);
-
-    // Farbliche Markierungen: pro Block beim Scrollen 2 zufällige Marks aufleuchten lassen,
-    // entfernen sobald der Block ganz aus dem Viewport ist (Re-Randomisierung beim nächsten Besuch).
-    const groupMarkMap = new Map();
-    document.querySelectorAll('.proj').forEach(group => {
-        const marks = Array.from(group.querySelectorAll('mark'));
-        if (marks.length) groupMarkMap.set(group, marks);
-    });
-    const litGroups = new Set();
-    const litRandom = (group, marks) => {
-        marks.slice().sort(() => Math.random() - 0.5).slice(0, 2).forEach(m => m.classList.add('lit'));
-        litGroups.add(group);
-    };
-    function updateHighlights() {
-        const sy = window.scrollY;
-        const viewBottom = sy + window.innerHeight;
-        const mid = sy + window.innerHeight * 0.5;
-        groupMarkMap.forEach((marks, group) => {
-            const top = group.offsetTop;
-            const bottom = top + group.offsetHeight;
-            if (bottom < sy || top > viewBottom) {
-                if (litGroups.has(group)) { marks.forEach(m => m.classList.remove('lit')); litGroups.delete(group); }
-            } else if (mid >= top && mid < bottom && !litGroups.has(group)) {
-                litRandom(group, marks);
-            }
-        });
-    }
-    addEventListener('scroll', updateHighlights, { passive: true });
-    updateHighlights();
+    navObserver.observe(footer);
 }
 
-init();
+// Bilder an Ort und Stelle vergrößern. Ohne JavaScript führt der Link zum Originalbild.
+const unzoomAll = () => document.querySelectorAll('.proj-media img.zoomed').forEach(img => img.classList.remove('zoomed'));
+document.addEventListener('click', event => {
+    const link = event.target.closest('.proj-image-link');
+    if (!link) { unzoomAll(); return; }
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    const image = link.querySelector('img');
+    const wasZoomed = image.classList.contains('zoomed');
+    unzoomAll();
+    if (!wasZoomed) image.classList.add('zoomed');
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') unzoomAll(); });
+
+// Farbliche Markierungen: pro Block beim Scrollen 2 zufällige Marks aufleuchten lassen,
+// entfernen sobald der Block ganz aus dem Viewport ist (Re-Randomisierung beim nächsten Besuch).
+const groupMarkMap = new Map();
+document.querySelectorAll('.proj').forEach(group => {
+    const marks = Array.from(group.querySelectorAll('mark'));
+    if (marks.length) groupMarkMap.set(group, marks);
+});
+const litGroups = new Set();
+const litRandom = (group, marks) => {
+    marks.slice().sort(() => Math.random() - 0.5).slice(0, 2).forEach(m => m.classList.add('lit'));
+    litGroups.add(group);
+};
+function updateHighlights() {
+    const sy = window.scrollY;
+    const viewBottom = sy + window.innerHeight;
+    const mid = sy + window.innerHeight * 0.5;
+    groupMarkMap.forEach((marks, group) => {
+        const top = group.offsetTop;
+        const bottom = top + group.offsetHeight;
+        if (bottom < sy || top > viewBottom) {
+            if (litGroups.has(group)) { marks.forEach(m => m.classList.remove('lit')); litGroups.delete(group); }
+        } else if (mid >= top && mid < bottom && !litGroups.has(group)) {
+            litRandom(group, marks);
+        }
+    });
+}
+addEventListener('scroll', updateHighlights, { passive: true });
+updateHighlights();
 </script>
 
 </body>
